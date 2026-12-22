@@ -18,6 +18,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/interview", interviewRoutes);
+app.use("/api/interview", interviewRoutes);
 app.use("/api/adaptive", require("./routes/adaptive.js"));
 app.use("/api/resume", resumeRoutes);
 const PORT = process.env.PORT || 5000;
