@@ -5,6 +5,8 @@ const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 });
 
+const MODEL = "openai/gpt-oss-120b";
+
 const systemPrompt = (domain) =>
   `
 You are a senior technical interviewer conducting a mock interview for a ${domain} developer role.
@@ -12,8 +14,6 @@ Ask one clear, specific technical question at a time.
 After the candidate answers, provide feedback and the next question.
 
 Return ONLY the question, nothing else.
-
-
 `.trim();
 
 // ── Start Interview ───────────────────────────────────────
@@ -23,7 +23,7 @@ const startInterview = async (req, res) => {
     if (!domain) return res.status(400).json({ message: "Domain is required" });
 
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: MODEL,
       messages: [
         { role: "system", content: systemPrompt(domain) },
         {
@@ -76,9 +76,9 @@ const submitAnswer = async (req, res) => {
     if (!interview)
       return res.status(404).json({ message: "Session not found" });
 
-    // 1️⃣ Generate feedback on the answer
+    // 1. Generate feedback on the answer
     const feedbackResponse = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: MODEL,
       messages: [
         {
           role: "user",
@@ -96,14 +96,13 @@ Return ONLY the feedback, no additional text.`,
         },
       ],
       temperature: 0.7,
-      max_tokens: 200,
     });
 
     const feedback = feedbackResponse.choices[0].message.content.trim();
 
     const isComplete = questionsAnswered >= 2; // complete after 3 questions (0, 1, 2)
 
-    // 2️⃣ Save messages to DB
+    // 2. Save messages to DB
     interview.messages.push({
       role: "user",
       content: answer,
@@ -119,7 +118,7 @@ Return ONLY the feedback, no additional text.`,
     // ── Complete path ──────────────────────────────────────
     if (isComplete) {
       const scoreResponse = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        model: MODEL,
         messages: [
           {
             role: "user",
@@ -130,7 +129,6 @@ Answer: "${answer}"`,
           },
         ],
         temperature: 0.5,
-        max_tokens: 10,
       });
 
       const scoreRaw = scoreResponse.choices[0].message.content.trim();
@@ -151,7 +149,7 @@ Answer: "${answer}"`,
 
     // ── Continue path ──────────────────────────────────────
     const nextQuestionResponse = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: MODEL,
       messages: [
         {
           role: "user",
@@ -168,7 +166,6 @@ Return ONLY the new question, nothing else.`,
         },
       ],
       temperature: 0.7,
-      max_tokens: 150,
     });
 
     const nextQuestion = nextQuestionResponse.choices[0].message.content.trim();
@@ -183,6 +180,7 @@ Return ONLY the new question, nothing else.`,
       .json({ message: "Internal server error", error: err.message });
   }
 };
+
 // ── Get All Completed Interviews ──────────────────────────
 const getInterviews = async (req, res) => {
   try {
