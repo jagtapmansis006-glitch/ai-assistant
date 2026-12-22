@@ -30,4 +30,4 @@ const startSession = async (user, req) => {
   return jwt.sign({ userId: user._id.toString(), sid }, process.env.JWT_SECRET, { expiresIn: "7d" });
 };
 
-module.exports = { startSession };
+module.exports = { startSession, describe };

@@ -1,4 +1,6 @@
 const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
+const { record } = require("../utils/securitylog.js");
 const User = require("../models/User.js");
 const { checkPassword } = require("../config/security.js");
 const { sendMail } = require("../utils/mailer.js");
@@ -32,6 +34,13 @@ const resetPassword = async (req, res) => {
       resetTokenExpires: { $gt: new Date() },
     });
     if (!user) return res.status(400).json({ message: "This link is invalid or expired." });
+    const previous = [user.password, ...(user.passwordHistory || [])];
+    for (const old of previous) {
+      if (await bcrypt.compare(password, old))
+        return res.status(400).json({ message: "You cannot reuse any of your last 3 passwords." });
+    }
+    user.passwordHistory = previous.slice(0, 2);
+    user.passwordChangedAt = new Date();
     user.password = password;
     user.resetTokenHash = undefined;
     user.resetTokenExpires = undefined;
@@ -40,6 +49,7 @@ const resetPassword = async (req, res) => {
     user.lockUntil = undefined;
     user.sessions = [];
     await user.save();
+    await record(user, req, "Password changed");
     res.json({ message: "Password changed. You can sign in now." });
   } catch (err) {
     console.error(err);

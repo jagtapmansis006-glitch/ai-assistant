@@ -3,6 +3,8 @@ const User = require("../models/User.js");
 const { checkPassword } = require("../config/security.js");
 const { sendMail } = require("../utils/mailer.js");
 const { startSession } = require("../utils/sessions.js");
+const { record } = require("../utils/securitylog.js");
+const MAX_AGE = 90 * 24 * 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
 const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const sendVerification = async (user) => {
@@ -23,7 +25,7 @@ const register = async (req, res) => {
     if (weak) return res.status(400).json({ message: weak });
     if (await User.findOne({ email: String(email) }))
       return res.status(409).json({ message: "Email already in use" });
-    const user = await User.create({ name, email: String(email), password, isVerified: false });
+    const user = await User.create({ name, email: String(email), password, isVerified: false, passwordChangedAt: new Date() });
     try {
       await sendVerification(user);
     } catch (err) {
@@ -47,14 +49,22 @@ const login = async (req, res) => {
         const updated = await User.findByIdAndUpdate(user._id, { $inc: { failedLogins: 1 } }, { new: true });
         if (updated.failedLogins >= 5) {
           await User.updateOne({ _id: user._id }, { failedLogins: 0, lockUntil: new Date(Date.now() + 15 * 60 * 1000) });
+          await record(user, req, "Account locked");
           return res.status(423).json(locked);
         }
+        await record(user, req, "Wrong password");
       }
       return res.status(401).json({ message: "Invalid email or password" });
     }
     await User.updateOne({ _id: user._id }, { failedLogins: 0, $unset: { lockUntil: 1 } });
     if (user.isVerified === false)
       return res.status(403).json({ message: "Please verify your email first." });
+    if (!user.passwordChangedAt)
+      await User.updateOne({ _id: user._id }, { passwordChangedAt: new Date() });
+    else if (Date.now() - user.passwordChangedAt > MAX_AGE)
+      return res.status(403).json({ message: "Your password has expired. Use Forgot password to set a new one." });
+
+    await record(user, req, "Signed in");
     res.json({
       token: await startSession(user, req),
       user: { id: user._id, name: user.name, email: user.email },

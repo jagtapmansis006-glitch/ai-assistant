@@ -2,8 +2,9 @@ const User = require("../models/User.js");
 
 const listSessions = async (req, res) => {
   try {
-    const user = await User.findById(req.userId).select("sessions");
+    const user = await User.findById(req.userId).select("sessions loginHistory");
     res.json({
+      history: [...user.loginHistory].reverse(),
       sessions: user.sessions.map((s) => ({
         sid: s.sid, device: s.device, ip: s.ip, createdAt: s.createdAt, current: s.sid === req.sid,
       })),

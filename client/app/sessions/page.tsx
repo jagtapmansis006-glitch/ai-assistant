@@ -6,7 +6,10 @@ import { useAuth } from "@/hooks/useAuth";
 
 type Session = { sid: string; device: string; ip: string; createdAt: string; current: boolean };
 
+type Entry = { at: string; device: string; ip: string; status: string; alert?: string };
+
 export default function Sessions() {
+  const [history, setHistory] = useState<Entry[]>([]);
   const { logout } = useAuth();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [message, setMessage] = useState("Loading...");
@@ -15,6 +18,7 @@ export default function Sessions() {
     try {
       const { data } = await axiosInstance.get("/api/auth/sessions");
       setSessions(data.sessions);
+      setHistory(data.history || []);
       setMessage("");
     } catch {
       setMessage("Could not load sessions. Please sign in again.");
@@ -48,6 +52,19 @@ export default function Sessions() {
           </div>
           <button onClick={() => end(s)} className="rounded-full border px-4 py-1 text-sm text-red-600">Sign out</button>
         </div>
+      ))}
+      <h2 className="pt-6 text-xl font-bold">Security alerts</h2>
+      {!history.some((h) => h.alert) && <p className="text-sm text-gray-500">No alerts.</p>}
+      {history.filter((h) => h.alert).map((h, i) => (
+        <p key={i} className="rounded-lg border border-red-300 p-3 text-sm text-red-600">
+          {h.alert} | {h.device} | {new Date(h.at).toLocaleString()}
+        </p>
+      ))}
+      <h2 className="pt-6 text-xl font-bold">Login history</h2>
+      {history.map((h, i) => (
+        <p key={i} className="border-b pb-2 text-sm">
+          {h.status} | {h.device} | IP {h.ip} | {new Date(h.at).toLocaleString()}
+        </p>
       ))}
       <Link href="/dashboard" className="block text-blue-600 underline">Back to Dashboard</Link>
     </main>
