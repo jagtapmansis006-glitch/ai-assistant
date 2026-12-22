@@ -19,6 +19,16 @@ import {
   StoredUser,
 } from "@/lib/auth";
 
+// One random ID per browser, so signing in again replaces its old session
+const getDeviceId = () => {
+  let id = localStorage.getItem("deviceId");
+  if (!id) {
+    id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem("deviceId", id);
+  }
+  return id;
+};
+
 // ── Types ─────────────────────────────────────────────────
 interface AuthContextValue {
   user: StoredUser | null;
@@ -63,6 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data } = await axiosInstance.post("/api/auth/login", {
           email,
           password,
+          deviceId: getDeviceId(),
         });
 
         setToken(data.token);
@@ -96,7 +107,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   // ── Logout ──────────────────────────────────────────────
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      const sid = JSON.parse(atob(getToken()!.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sid;
+      await axiosInstance.delete("/api/auth/sessions/" + sid);
+    } catch {
+      // still sign out on this device
+    }
     clearAuth();
     setTokenState(null);
     setUser(null);

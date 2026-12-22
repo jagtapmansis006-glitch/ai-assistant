@@ -38,6 +38,7 @@ const resetPassword = async (req, res) => {
     user.isVerified = true;
     user.failedLogins = 0;
     user.lockUntil = undefined;
+    user.sessions = [];
     await user.save();
     res.json({ message: "Password changed. You can sign in now." });
   } catch (err) {

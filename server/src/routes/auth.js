@@ -11,4 +11,8 @@ const { forgotPassword, resetPassword } = require("../controllers/passwordcontro
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 
+const { listSessions, endSession } = require("../controllers/sessioncontroller.js");
+router.get("/sessions", protect, listSessions);
+router.delete("/sessions/:sid", protect, endSession);
+
 module.exports = router;

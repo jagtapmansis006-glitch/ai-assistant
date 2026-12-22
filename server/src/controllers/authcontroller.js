@@ -1,12 +1,10 @@
 const crypto = require("crypto");
-const jwt = require("jsonwebtoken");
 const User = require("../models/User.js");
 const { checkPassword } = require("../config/security.js");
 const { sendMail } = require("../utils/mailer.js");
+const { startSession } = require("../utils/sessions.js");
 const DAY = 24 * 60 * 60 * 1000;
 const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
-const signToken = (userId) =>
-  jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
 const sendVerification = async (user) => {
   const token = crypto.randomBytes(32).toString("hex");
   user.verifyTokenHash = hash(token);
@@ -58,7 +56,7 @@ const login = async (req, res) => {
     if (user.isVerified === false)
       return res.status(403).json({ message: "Please verify your email first." });
     res.json({
-      token: signToken(user._id.toString()),
+      token: await startSession(user, req),
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
