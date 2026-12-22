@@ -1,63 +1,95 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User.js");
 const { checkPassword } = require("../config/security.js");
-
+const { sendMail } = require("../utils/mailer.js");
+const DAY = 24 * 60 * 60 * 1000;
+const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const signToken = (userId) =>
   jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
-
+const sendVerification = async (user) => {
+  const token = crypto.randomBytes(32).toString("hex");
+  user.verifyTokenHash = hash(token);
+  user.verifyTokenExpires = new Date(Date.now() + DAY);
+  await user.save();
+  const link = `${process.env.APP_URL.replace(/\/$/, "")}/verify-email?token=${token}`;
+  await sendMail(user.email, "Verify your email",
+    `<p>Click to verify your account. The link works for 24 hours.</p><p><a href="${link}">Verify email</a></p>`);
+};
 const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
-
     if (!name || !email || !password)
       return res.status(400).json({ message: "All fields are required" });
-
     const weak = checkPassword(password);
     if (weak) return res.status(400).json({ message: weak });
-
-    const exists = await User.findOne({ email });
-    if (exists)
+    if (await User.findOne({ email: String(email) }))
       return res.status(409).json({ message: "Email already in use" });
-
-    const user = await User.create({ name, email, password });
-    const token = signToken(user._id.toString());
-
-    res.status(201).json({
-      token,
-      user: { id: user._id, name: user.name, email: user.email },
-    });
+    const user = await User.create({ name, email: String(email), password, isVerified: false });
+    try {
+      await sendVerification(user);
+    } catch (err) {
+      console.error("Email failed:", err.message);
+      return res.status(201).json({ message: "Account created, but the email failed. Try signing in and resend the link." });
+    }
+    res.status(201).json({ message: "Check your email to verify your account." });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 };
-
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
-    const user = await User.findOne({ email });
-    if (!user || !(await user.comparePassword(password)))
-      return res.status(401).json({ message: "Invalid credentials" });
-
-    const token = signToken(user._id.toString());
-
+    const user = await User.findOne({ email: String(email) });
+    if (!user || !(await user.comparePassword(String(password))))
+      return res.status(401).json({ message: "Invalid email or password" });
+    if (user.isVerified === false)
+      return res.status(403).json({ message: "Please verify your email first." });
     res.json({
-      token,
+      token: signToken(user._id.toString()),
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 };
-
+const verifyEmail = async (req, res) => {
+  try {
+    const user = await User.findOne({
+      verifyTokenHash: hash(String(req.body.token)),
+      verifyTokenExpires: { $gt: new Date() },
+    });
+    if (!user) return res.status(400).json({ message: "This link is invalid or expired." });
+    user.isVerified = true;
+    user.verifyTokenHash = undefined;
+    user.verifyTokenExpires = undefined;
+    await user.save();
+    res.json({ message: "Email verified. You can sign in now." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+const resendVerification = async (req, res) => {
+  try {
+    const user = await User.findOne({ email: String(req.body.email) });
+    const justSent = user?.verifyTokenExpires > Date.now() + DAY - 60000;
+    if (user && user.isVerified === false && !justSent) await sendVerification(user);
+    res.json({ message: "If that account needs verification, a new link has been sent." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Could not send the email" });
+  }
+};
 const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.userId).select("-password");
+    const user = await User.findById(req.userId).select("name email createdAt");
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json({ user });
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
 };
-
-module.exports = { register, login, getMe };
+module.exports = { register, login, getMe, verifyEmail, resendVerification };

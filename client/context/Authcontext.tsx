@@ -88,13 +88,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           email,
           password,
         });
-
-        setToken(data.token);
-        setStoredUser(data.user);
-        setTokenState(data.token);
-        setUser(data.user);
-
-        router.push("/dashboard");
       } finally {
         setIsLoading(false);
       }

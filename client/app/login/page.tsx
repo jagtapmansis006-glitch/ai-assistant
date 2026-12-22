@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
+import axiosInstance from "@/lib/axios";
 import React, { useState } from "react";
 
 const page = () => {
@@ -24,7 +25,7 @@ const page = () => {
     try {
       await login(formData.email, formData.password);
     } catch (error) {
-      setError("Invalid email or password. Please try again.");
+      setError((error as { response?: { data?: { message?: string } } }).response?.data?.message || "Sign in failed. Please try again.");
     }
   };
   return (
@@ -53,6 +54,7 @@ const page = () => {
             </div>
           )}
 
+          {error.includes("verify") && <button type="button" className="mb-4 text-sm text-blue-600 underline" onClick={async () => { const { data } = await axiosInstance.post("/api/auth/resend-verification", { email: formData.email }); setError(data.message); }}>Resend verification email</button>}
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label

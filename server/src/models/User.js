@@ -7,6 +7,9 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, lowercase: true, unique: true },
   password: { type: String, required: true, minlength: 6 },
   createdAt: { type: Date, default: Date.now },
+  isVerified: Boolean,
+  verifyTokenHash: String,
+  verifyTokenExpires: Date,
 });
 
 userSchema.pre("save", async function (next) {

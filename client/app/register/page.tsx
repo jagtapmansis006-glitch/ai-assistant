@@ -14,6 +14,7 @@ const page = () => {
   });
   const { register, isLoading } = useAuth();
   const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -25,6 +26,7 @@ const page = () => {
     setError("");
     try {
       await register(formData.name, formData.email, formData.password);
+      setSent(true);
     } catch (error) {
       setError((error as { response?: { data?: { message?: string } } }).response?.data?.message || "Failed to create account. Please try again.");
     }
@@ -49,6 +51,7 @@ const page = () => {
             </p>
           </div>
 
+          {sent && <p className="mb-6 rounded-lg bg-green-50 p-4 text-sm text-green-700">Account created. Check your email (and spam) to verify it.</p>}
           {error && (
             <div className="mb-6 p-4 bg-destructive/10 text-destructive rounded-lg text-sm border border-destructive/20">
               {error}
