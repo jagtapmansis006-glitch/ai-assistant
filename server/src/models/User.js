@@ -10,6 +10,8 @@ const userSchema = new mongoose.Schema({
   isVerified: Boolean,
   verifyTokenHash: String,
   verifyTokenExpires: Date,
+  resetTokenHash: String,
+  resetTokenExpires: Date,
 });
 
 userSchema.pre("save", async function (next) {

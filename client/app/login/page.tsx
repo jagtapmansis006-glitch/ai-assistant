@@ -94,6 +94,8 @@ const page = () => {
               />
             </div>
 
+            <Link href="/forgot-password" className="block text-right text-sm text-primary hover:underline">Forgot password?</Link>
+
             <Button
               type="submit"
               disabled={isLoading}
