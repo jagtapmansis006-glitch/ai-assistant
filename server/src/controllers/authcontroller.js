@@ -42,8 +42,19 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email: String(email) });
-    if (!user || !(await user.comparePassword(String(password))))
+    const locked = { message: "Account locked after too many attempts. Try again in 15 minutes or reset your password." };
+    if (user?.lockUntil > Date.now()) return res.status(423).json(locked);
+    if (!user || !(await user.comparePassword(String(password)))) {
+      if (user) {
+        const updated = await User.findByIdAndUpdate(user._id, { $inc: { failedLogins: 1 } }, { new: true });
+        if (updated.failedLogins >= 5) {
+          await User.updateOne({ _id: user._id }, { failedLogins: 0, lockUntil: new Date(Date.now() + 15 * 60 * 1000) });
+          return res.status(423).json(locked);
+        }
+      }
       return res.status(401).json({ message: "Invalid email or password" });
+    }
+    await User.updateOne({ _id: user._id }, { failedLogins: 0, $unset: { lockUntil: 1 } });
     if (user.isVerified === false)
       return res.status(403).json({ message: "Please verify your email first." });
     res.json({

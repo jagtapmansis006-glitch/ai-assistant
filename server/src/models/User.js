@@ -10,6 +10,8 @@ const userSchema = new mongoose.Schema({
   isVerified: Boolean,
   verifyTokenHash: String,
   verifyTokenExpires: Date,
+  failedLogins: { type: Number, default: 0 },
+  lockUntil: Date,
   resetTokenHash: String,
   resetTokenExpires: Date,
 });
