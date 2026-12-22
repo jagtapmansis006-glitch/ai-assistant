@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 const BASE = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "");
 const TOPICS = ["React", "JavaScript", "Node.js", "Python", "Database Design", "System Design"];
@@ -51,7 +51,7 @@ export default function AdaptivePage() {
   });
   const scored = turns.filter((t) => !t.skipped);
   const average = scored.length ? scored.reduce((s, t) => s + (t.score || 0), 0) / scored.length : 0;
-  const list = (items: Turn[]) => items.length
+  const overall = turns.length ? scored.reduce((s, t) => s + (t.score || 0), 0) / turns.length : 0; const list = (items: Turn[]) => items.length
     ? items.map((t, i) => <li key={i}>{t.question}</li>)
     : <li>None</li>;
   const button = "rounded-lg px-5 py-2 font-medium disabled:opacity-50";
@@ -88,9 +88,9 @@ export default function AdaptivePage() {
         {turns.length > 0 && !question && (
           <section className="space-y-4">
             <h2 className="text-xl font-bold">Final Report</h2>
-            <p>Average score: {average.toFixed(1)}/10 | Answered: {scored.length} | Skipped: {turns.length - scored.length}</p>
-            <p>{average >= 7 ? "Strong performance. Practise advanced problems next."
-              : average >= 4 ? "Good base. Add more depth and examples."
+            <p>Overall: {overall.toFixed(1)}/10 | Answered average: {average.toFixed(1)}/10 | Answered: {scored.length} | Skipped: {turns.length - scored.length}</p>
+            <p>{overall >= 7 ? "Strong performance. Practise advanced problems next."
+              : overall >= 4 ? "Good base. Add more depth and examples."
               : "Revise the fundamentals, then try again."}</p>
             <h3 className="font-semibold">Difficulty progress</h3>
             <div className="flex items-end gap-2">
