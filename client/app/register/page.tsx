@@ -26,7 +26,7 @@ const page = () => {
     try {
       await register(formData.name, formData.email, formData.password);
     } catch (error) {
-      setError("Failed to create account. Please try again.");
+      setError((error as { response?: { data?: { message?: string } } }).response?.data?.message || "Failed to create account. Please try again.");
     }
   };
   return (
@@ -113,7 +113,19 @@ const page = () => {
               />
             </div>
 
-            <Button
+            <ul className="text-xs space-y-1">
+              {[
+                { text: "8 or more characters", rule: /.{8,}/ },
+                { text: "Uppercase letter", rule: /[A-Z]/ },
+                { text: "Lowercase letter", rule: /[a-z]/ },
+                { text: "Number", rule: /\d/ },
+                { text: "Symbol", rule: /[^A-Za-z0-9]/ },
+              ].map(({ text, rule }) => (
+                <li key={text} className={rule.test(formData.password) ? "text-green-600" : "text-muted-foreground"}>
+                  {rule.test(formData.password) ? "\u2713" : "\u2022"} {text}
+                </li>
+              ))}
+            </ul><Button
               type="submit"
               disabled={isLoading}
               className="w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 text-white font-semibold rounded-full py-2 mt-6"

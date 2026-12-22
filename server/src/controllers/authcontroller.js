@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User.js");
+const { checkPassword } = require("../config/security.js");
 
 const signToken = (userId) =>
   jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -10,6 +11,9 @@ const register = async (req, res) => {
 
     if (!name || !email || !password)
       return res.status(400).json({ message: "All fields are required" });
+
+    const weak = checkPassword(password);
+    if (weak) return res.status(400).json({ message: weak });
 
     const exists = await User.findOne({ email });
     if (exists)
