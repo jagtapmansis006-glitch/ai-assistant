@@ -40,6 +40,7 @@ export function Navbar() {
         { href: "/adaptive", label: "Adaptive", icon: "🧠" },
         { href: "/history", label: "My Sessions", icon: "📊" },
         { href: "/sessions", label: "Devices", icon: "🔐" },
+        ...(user?.permissions?.includes("students:review") ? [{ href: "/mentor", label: "Mentor", icon: "🎓" }] : [{ href: "/feedback", label: "Feedback", icon: "💬" }]),
         ...(user?.permissions?.includes("users:manage") ? [{ href: "/admin", label: "Admin", icon: "👥" }] : []),
       ]
     : [
@@ -82,7 +83,7 @@ export function Navbar() {
           </Link>
 
           {/* ── Desktop Nav Links ── */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden xl:flex items-center gap-1">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}>
                 <button
@@ -105,7 +106,7 @@ export function Navbar() {
           </div>
 
           {/* ── Desktop Auth Controls ── */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden xl:flex items-center gap-2">
             {isLoggedIn ? (
               <>
                 {/* User pill — now shows real name initial + first name */}
@@ -162,7 +163,7 @@ export function Navbar() {
           {/* ── Mobile Hamburger ── */}
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden relative w-9 h-9 flex flex-col items-center justify-center gap-1.5 rounded-xl hover:bg-muted/50 transition-colors"
+            className="xl:hidden relative w-9 h-9 flex flex-col items-center justify-center gap-1.5 rounded-xl hover:bg-muted/50 transition-colors"
             aria-label="Toggle menu"
           >
             <span
@@ -180,7 +181,7 @@ export function Navbar() {
 
       {/* ── Mobile Menu Panel ── */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+        className={`xl:hidden overflow-hidden transition-all duration-300 ease-in-out ${
           mobileOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
         }`}
       >
