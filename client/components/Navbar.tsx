@@ -38,6 +38,7 @@ export function Navbar() {
         { href: "/dashboard", label: "Dashboard", icon: "⚡" },
         { href: "/practice", label: "Practice", icon: "🎯" },
         { href: "/adaptive", label: "Adaptive", icon: "🧠" },
+        { href: "/readiness", label: "Readiness", icon: "📈" },
         { href: "/company", label: "Company", icon: "🏢" },
         { href: "/history", label: "My Sessions", icon: "📊" },
         { href: "/sessions", label: "Devices", icon: "🔐" },
