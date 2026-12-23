@@ -8,6 +8,8 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, minlength: 6 },
   createdAt: { type: Date, default: Date.now },
   isVerified: Boolean,
+  role: { type: String, default: "student" },
+  permissions: [String],
   verifyTokenHash: String,
   verifyTokenExpires: Date,
   failedLogins: { type: Number, default: 0 },

@@ -4,6 +4,7 @@ const { checkPassword } = require("../config/security.js");
 const { sendMail } = require("../utils/mailer.js");
 const { startSession } = require("../utils/sessions.js");
 const { record } = require("../utils/securitylog.js");
+const { permissionsFor } = require("../config/roles.js");
 const MAX_AGE = 90 * 24 * 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
 const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
@@ -64,10 +65,14 @@ const login = async (req, res) => {
     else if (Date.now() - user.passwordChangedAt > MAX_AGE)
       return res.status(403).json({ message: "Your password has expired. Use Forgot password to set a new one." });
 
+    if (user.email === String(process.env.ADMIN_EMAIL || "").trim().toLowerCase() && user.role !== "admin") {
+      user.role = "admin";
+      await User.updateOne({ _id: user._id }, { role: "admin" });
+    }
     await record(user, req, "Signed in");
     res.json({
       token: await startSession(user, req),
-      user: { id: user._id, name: user.name, email: user.email },
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, permissions: permissionsFor(user) },
     });
   } catch (err) {
     console.error(err);
@@ -104,9 +109,9 @@ const resendVerification = async (req, res) => {
 };
 const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.userId).select("name email createdAt");
+    const user = await User.findById(req.userId).select("name email createdAt role permissions");
     if (!user) return res.status(404).json({ message: "User not found" });
-    res.json({ user });
+    res.json({ user: { id: user._id, name: user.name, email: user.email, role: user.role, permissions: permissionsFor(user) } });
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }

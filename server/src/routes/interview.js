@@ -9,7 +9,8 @@ const { protect } = require("../middleware/auth.js");
 
 const router = express.Router();
 
-router.use(protect); // all routes require auth
+const { authorize } = require("../middleware/authorize.js");
+router.use(protect, authorize("interview:take")); // all routes require auth
 
 router.post("/start", startInterview);
 router.post("/submit-answer", submitAnswer);
