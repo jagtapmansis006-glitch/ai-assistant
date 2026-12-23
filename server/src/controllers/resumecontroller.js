@@ -1,5 +1,7 @@
 const Groq = require("groq-sdk");
 const pdfjslib = require("pdfjs-dist/legacy/build/pdf.js");
+// Load the PDF worker here so Vercel includes it in the deployment
+globalThis.pdfjsWorker = require("pdfjs-dist/legacy/build/pdf.worker.js");
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -35,7 +37,7 @@ async function extractTextFromPDF(buffer) {
 const analyzeResume = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ error: "No file uploaded" });
+      return res.status(400).json({ message: "No file uploaded" });
     }
     let resumeText;
     if (req.file.mimetype === "application/pdf") {
@@ -45,7 +47,7 @@ const analyzeResume = async (req, res) => {
       resumeText = req.file.buffer.toString("utf-8");
     }
     if (!resumeText || resumeText.trim().length < 50) {
-      return res.status(400).json({ error: "Failed to extract text from resume" });
+      return res.status(400).json({ message: "Failed to extract text from resume" });
     }
     const truncated = resumeText.slice(0, 6000);
     const prompt = `
@@ -95,7 +97,7 @@ Rules:
       const jsonMatch = raw.match(/\{[\s\S]*\}/);
       analysis = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
     } catch {
-      return res.status(500).json({ error: "Failed to parse analysis result" });
+      return res.status(500).json({ message: "Failed to parse analysis result" });
     }
     if (analysis && analysis.recommendedDomains) {
       analysis.recommendedDomains = analysis.recommendedDomains.filter((d) =>
@@ -105,7 +107,7 @@ Rules:
     res.json({ analysis });
   } catch (error) {
     console.error("Error analyzing resume:", error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
