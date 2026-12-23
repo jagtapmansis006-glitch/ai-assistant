@@ -20,6 +20,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/adaptive", require("./routes/adaptive.js"));
 app.use("/api/resume", resumeRoutes);
+app.use("/api/admin", require("./routes/admin.js"));
 const PORT = process.env.PORT || 5000;
 
 app.get("/", (req, res) => {

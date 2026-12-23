@@ -22,6 +22,8 @@ const register = async (req, res) => {
     const { name, email, password } = req.body;
     if (!name || !email || !password)
       return res.status(400).json({ message: "All fields are required" });
+    if ((await require("../models/Setting.js").findOne())?.registrationOpen === false)
+      return res.status(403).json({ message: "Registration is currently closed." });
     const weak = checkPassword(password);
     if (weak) return res.status(400).json({ message: weak });
     if (await User.findOne({ email: String(email) }))

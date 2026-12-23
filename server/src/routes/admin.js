@@ -1,0 +1,11 @@
+const express = require("express");
+const { protect } = require("../middleware/auth.js");
+const { authorize } = require("../middleware/authorize.js");
+const c = require("../controllers/admincontroller.js");
+const router = express.Router();
+router.use(protect);
+router.get("/overview", authorize("activity:view"), c.overview);
+router.patch("/users/:id", authorize("users:manage"), c.setRole);
+router.delete("/users/:id", authorize("users:manage"), c.removeUser);
+router.put("/settings", authorize("settings:manage"), c.saveSettings);
+module.exports = router;

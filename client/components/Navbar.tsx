@@ -40,6 +40,7 @@ export function Navbar() {
         { href: "/adaptive", label: "Adaptive", icon: "🧠" },
         { href: "/history", label: "My Sessions", icon: "📊" },
         { href: "/sessions", label: "Devices", icon: "🔐" },
+        ...(user?.permissions?.includes("users:manage") ? [{ href: "/admin", label: "Admin", icon: "👥" }] : []),
       ]
     : [
         { href: "/#features", label: "Features", icon: "✨" },
