@@ -11,7 +11,7 @@ connectDB();
 const app = express();
 app.use(
   cors({
-    origin: "*",
+    origin: [process.env.APP_URL?.replace(/\/$/, ""), "https://ai-assistant-eight-flame.vercel.app", "http://localhost:3000"].filter(Boolean),
   }),
 );
 app.use(express.json());

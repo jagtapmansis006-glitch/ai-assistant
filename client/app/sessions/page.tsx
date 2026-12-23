@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import axiosInstance from "@/lib/axios";
 import { useAuth } from "@/hooks/useAuth";
+import ChangePassword from "@/components/ChangePassword";
 
 type Session = { sid: string; device: string; ip: string; createdAt: string; current: boolean };
 
@@ -53,6 +54,7 @@ export default function Sessions() {
           <button onClick={() => end(s)} className="rounded-full border px-4 py-1 text-sm text-red-600">Sign out</button>
         </div>
       ))}
+      <ChangePassword />
       <h2 className="pt-6 text-xl font-bold">Security alerts</h2>
       {!history.some((h) => h.alert) && <p className="text-sm text-gray-500">No alerts.</p>}
       {history.filter((h) => h.alert).map((h, i) => (
