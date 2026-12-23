@@ -22,6 +22,7 @@ app.use("/api/adaptive", require("./routes/adaptive.js"));
 app.use("/api/resume", resumeRoutes);
 app.use("/api/readiness", require("./routes/readiness.js"));
 app.use("/api/company", require("./routes/company.js"));
+app.use("/api/arena", require("./routes/arena.js"));
 app.use("/api/mentor", require("./routes/mentor.js"));
 app.use("/api/admin", require("./routes/admin.js"));
 const PORT = process.env.PORT || 5000;
