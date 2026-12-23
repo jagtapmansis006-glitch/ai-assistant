@@ -63,6 +63,7 @@ ${truncated}
 
 Respond with this exact JSON structure:
 {
+  "resumeScore": 0 to 100 for how ready this resume is for job applications,
   "summary": "2-3 sentence professional summary of the candidate",
   "experienceLevel": "Junior" | "Mid" | "Senior",
   "skillsDetected": ["skill1", "skill2", "skill3", ...],
@@ -103,6 +104,15 @@ Rules:
       analysis.recommendedDomains = analysis.recommendedDomains.filter((d) =>
         DOMAINS.includes(d.label)
       );
+    }
+    if (analysis) {
+      await require("../models/Readiness.js").ResumeResult.create({
+        userId: req.userId,
+        score: Math.min(100, Math.max(0, Number(analysis.resumeScore) || 50)),
+        summary: analysis.summary,
+        skills: analysis.skillsDetected,
+        experienceLevel: analysis.experienceLevel,
+      });
     }
     res.json({ analysis });
   } catch (error) {

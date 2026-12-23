@@ -20,6 +20,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/adaptive", require("./routes/adaptive.js"));
 app.use("/api/resume", resumeRoutes);
+app.use("/api/readiness", require("./routes/readiness.js"));
 app.use("/api/company", require("./routes/company.js"));
 app.use("/api/mentor", require("./routes/mentor.js"));
 app.use("/api/admin", require("./routes/admin.js"));
