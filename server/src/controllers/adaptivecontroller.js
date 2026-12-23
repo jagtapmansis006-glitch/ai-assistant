@@ -126,4 +126,4 @@ const report = async (req, res) => {
   }
 };
 
-module.exports = { start, answer, report };
+module.exports = { start, answer, report, ask, similarity };

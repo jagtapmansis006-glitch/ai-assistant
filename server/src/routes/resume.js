@@ -2,6 +2,7 @@ const express = require("express");
 const { protect } = require("../middleware/auth.js");
 const multer=require("multer");
 const { analyzeResume } = require("../controllers/resumecontroller.js");
+const { authorize } = require("../middleware/authorize.js");
 const router = express.Router();
 
 const upload=multer({
@@ -16,6 +17,6 @@ const upload=multer({
         }
     }
 });
-router.post("/analyze", protect, upload.single("resume"), analyzeResume);
+router.post("/analyze", protect, authorize("interview:take"), upload.single("resume"), analyzeResume);
 
 module.exports = router;
