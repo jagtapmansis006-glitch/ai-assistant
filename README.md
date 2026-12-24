@@ -1,51 +1,92 @@
-# MockInterview: AI Interview and Placement Practice
+<div align="center">
 
-Live: https://ai-assistant-eight-flame.vercel.app
+# 🎯 MockInterview
 
-**Stack:** Next.js (`client/`), Express (`server/`), MongoDB, Groq AI, deployed on Vercel.
+**AI-powered interview and placement practice platform**
 
-## Features and how to test them
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-404D59?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq_AI-F55036?style=for-the-badge)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
+### [🚀 View Live Demo](https://ai-assistant-eight-flame.vercel.app)
+
+</div>
+
+---
+
+## 📖 Overview
+
+MockInterview helps students practise adaptive and company-style interviews, measure placement readiness and compete with peers.
+
+## ✨ Features
+
+| Feature | Highlights | Route |
+| --- | --- | --- |
+| 🧠 **Adaptive Interview** | Difficulty changes with each answer; follow-ups, skips, repeat detection, progress report | `/adaptive` |
+| 📈 **Placement Readiness** | Combined score, category, skill gaps, personalised roadmap, history | `/readiness` |
+| 🏢 **Recruiter Simulator** | Google, Amazon, Microsoft, TCS, Infosys and Startup practice profiles | `/company` |
+| 🏆 **Challenge Arena** | Daily and weekly challenges, leaderboard, badges, streaks | `/arena` |
+| 🔐 **Account Security** | Email verification, lockout, 2-device limit, login history, alerts, rate limits | `/sessions` |
+| 👥 **Role-Based Access** | Student, Mentor and Admin permissions | `/mentor`, `/admin` |
+
+> Company profiles are practice estimates, not official company standards.
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    A[Next.js client] --> B[Express API]
+    B --> C[(MongoDB)]
+    B --> D[Groq AI]
+    B --> E[Email service]
+```
+
+## 📊 Readiness Scoring
+
+| Component | Default weight |
+| --- | --- |
+| Interview performance | 50% |
+| Resume analysis | 25% |
+| Skill test | 25% |
+
+Results are **Placement Ready**, **Needs Improvement** or **High Potential**. Admins can change the scoring rules.
+
+## 🧪 How to Test
 
 Register, verify your email and log in first.
 
-### 1. Adaptive Interview Engine (`/adaptive`)
-Difficulty changes with your answers, with follow-ups, skips and repeat detection.
-Test: start an interview, answer some questions well and others poorly, skip one, then read the final report.
+1. **Adaptive:** answer some questions well and others poorly, skip one, then read the report.
+2. **Readiness:** upload a PDF resume, finish an interview, take the skill test and calculate.
+3. **Recruiter:** finish all 6 questions for any company.
+4. **Arena:** submit a challenge, then try it again. A second attempt is not allowed.
+5. **Security:** log in from 3 devices. The oldest session is signed out.
+6. **Roles:** as a student, open `/admin` or `/mentor`. Access is refused.
 
-### 2. Placement Readiness Engine (`/readiness`)
-Combines interviews (50%), resume analysis (25%) and a skill test (25%) by default.
-Test: upload a PDF resume on the Dashboard, finish an interview, take the skill test, choose your candidate type and calculate. Check the category, weak areas, roadmap and history. An admin can change the scoring rules.
+## ⚙️ Run Locally
 
-### 3. AI Recruiter Simulator (`/company`)
-Company-style interviews for Google, Amazon, Microsoft, TCS, Infosys and Startup. The profiles are practice estimates, not official company standards.
-Test: finish all 6 questions and check the result and feedback.
+**Environment variables** (never commit their values)
 
-### 4. Peer Challenge Arena (`/arena`)
-Daily and weekly HR, Technical, Aptitude and Domain-Specific challenges, with leaderboard, badges, streaks and ranking history.
-Test: submit a challenge, then try it again. The second attempt is not allowed.
+- **Server:** `MONGO_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `EMAIL_USER`, `EMAIL_PASS`, `ADMIN_EMAIL`, `APP_URL`, `PORT`
+- **Client:** `NEXT_PUBLIC_API_URL`
 
-### 5. Authentication Security
-Email verification, password rules and history, password reset and change, account lockout, a 2-device limit, login history, new-device alerts, request limits and CORS restriction.
-Test: log in from 3 devices (the oldest is signed out) and open Devices to see sessions and history.
-
-### 6. Role-Based Access Control
-Student, Mentor and Admin roles. Mentors send feedback (`/mentor`), students read it (`/feedback`), and admins manage the system (`/admin`).
-Test: as a student, open `/admin` or `/mentor`. Access is refused.
-
-## Run locally
-
-Create the environment settings first. Never commit their values.
-
-Server: `MONGO_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `EMAIL_USER`, `EMAIL_PASS`, `ADMIN_EMAIL`, `APP_URL`, `PORT`
-
-Client: `NEXT_PUBLIC_API_URL`
-
-```
+```bash
+# Terminal 1
 cd server
 npm install
 node src/index.js
 
+# Terminal 2
 cd client
 npm install
 npm run dev
 ```
+
+---
+
+<div align="center">
+
+Built by **Mansi Jagtap** · ElevanceSkills Full Stack Web Development Internship
+
+</div>
